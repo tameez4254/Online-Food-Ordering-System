@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Foodie{% endblock %}
+{% block content %}
+<div class="container" style="max-width:800px;padding:2rem 1rem">
+  <h1 style="font-family:var(--font-head);font-weight:800;margin-bottom:1.5rem">My Orders</h1>
+
+  {% if orders %}
+    {% for order in orders %}
+    <div class="order-history-card">
+      <div class="d-flex align-items-center gap-3 flex-wrap">
+        <img src="{{ order['restaurant_image'] }}" alt="" style="width:56px;height:56px;border-radius:var(--radius-sm);object-fit:cover" onerror="this.src='/static/images/rest_default.jpg'">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:1rem">{{ order['restaurant_name'] }}</div>
+          <div style="font-size:0.82rem;color:var(--mid)">
+            Order #{{ order['id'] }} &bull;
+            {{ order['created_at'][:16].replace('T', ' ') if order['created_at'] else 'N/A' }}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <span class="status-badge status-{{ order['status'] }}">{{ order['status'].replace('_', ' ').title() }}</span>
+          <div style="font-weight:700;font-size:1rem;margin-top:4px">₹{{ order['total_amount']|int }}</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <a href="{{ url_for('order.detail', order_id=order['id']) }}" class="btn-primary-foodie" style="padding:7px 18px;font-size:0.85rem">
+          View Details
+        </a>
+        {% if order['status'] == 'pending' %}
+        <button onclick="cancelOrder({{ order['id'] }}, this)" class="btn-outline-foodie" style="padding:7px 18px;font-size:0.85rem;border-color:var(--danger);color:var(--danger)">
+          Cancel
+        </button>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">📦</div>
+    <h3>No orders yet</h3>
+    <p>Your order history will appear here once you place your first order.</p>
+    <a href="{{ url_for('home.restaurants') }}" class="btn-primary-foodie mt-3" style="display:inline-flex">Order Now</a>
+  </div>
+  {% endif %}
+</div>
+<script>
+async function cancelOrder(orderId, btn) {
+  if (!confirm('Cancel this order?')) return;
+  btn.disabled = true;
+  const res = await fetch(`/orders/${orderId}/cancel`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    showToast('Order cancelled.', 'info');
+    setTimeout(() => location.reload(), 1200);
+  } else {
+    showToast(data.message || 'Could not cancel order.', 'error');
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

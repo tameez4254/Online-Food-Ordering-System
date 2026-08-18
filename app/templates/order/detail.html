@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order['id'] }} — Foodie{% endblock %}
+{% block content %}
+<div class="container" style="max-width:720px;padding:2rem 1rem">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{{ url_for('order.history') }}" style="color:var(--mid);font-size:0.9rem"><i class="bi bi-arrow-left me-1"></i>My Orders</a>
+    <span style="color:var(--mid)">/</span>
+    <span style="font-weight:600">Order #{{ order['id'] }}</span>
+  </div>
+
+  <!-- Status Card -->
+  <div class="order-card mb-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h2 style="font-family:var(--font-head);font-weight:800;font-size:1.4rem">{{ order['restaurant_name'] }}</h2>
+        <p style="color:var(--mid);font-size:0.85rem;margin:0">
+          Placed: {{ order['created_at'][:16].replace('T',' ') if order['created_at'] else 'N/A' }}
+        </p>
+      </div>
+      <span class="status-badge status-{{ order['status'] }}" style="font-size:0.8rem">
+        {{ order['status'].replace('_',' ').title() }}
+      </span>
+    </div>
+
+    {% if order['status'] != 'cancelled' %}
+    <!-- Status Progress Bar -->
+    <div class="order-status-bar">
+      {% set steps = [('pending','⏳','Placed'), ('confirmed','✅','Confirmed'), ('preparing','👨🍳','Preparing'), ('out_for_delivery','🛵','On the Way'), ('delivered','🏠','Delivered')] %}
+      {% for step_key, step_icon, step_label in steps %}
+      {% set idx = loop.index0 %}
+      <div class="status-step">
+        <div class="status-dot {% if idx < status_index %}done{% elif idx == status_index %}current{% endif %}">
+          {{ step_icon if idx <= status_index else '' }}
+        </div>
+        <span class="status-label {% if idx <= status_index %}done{% endif %}">{{ step_label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Items & Summary -->
+  <div class="order-card mb-4">
+    <h5 style="font-weight:700;margin-bottom:1rem">Order Items</h5>
+    {% for item in items %}
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--light);font-size:0.9rem">
+      <span>{{ item['name'] }} × {{ item['quantity'] }}</span>
+      <span style="font-weight:600">₹{{ (item['price'] * item['quantity'])|int }}</span>
+    </div>
+    {% endfor %}
+    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.88rem;color:var(--mid);margin-top:4px">
+      <span>Delivery Fee</span><span>₹{{ order['delivery_fee']|int }}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0 0;font-weight:700;font-size:1.05rem;border-top:2px solid var(--light);margin-top:4px">
+      <span>Total Paid</span><span style="color:var(--primary)">₹{{ order['total_amount']|int }}</span>
+    </div>
+  </div>
+
+  <!-- Delivery Info -->
+  <div class="order-card mb-4">
+    <h5 style="font-weight:700;margin-bottom:1rem">Delivery Details</h5>
+    <p style="font-size:0.9rem;margin:0"><i class="bi bi-geo-alt-fill text-primary-foodie me-2"></i>{{ order['delivery_address'] }}</p>
+    <p style="font-size:0.9rem;margin-top:8px;color:var(--mid)">
+      <i class="bi bi-credit-card me-2"></i>
+      Payment: {{ 'Cash on Delivery' if order['payment_method'] == 'cod' else 'Card / UPI' }}
+    </p>
+    {% if order['notes'] %}
+    <p style="font-size:0.88rem;color:var(--mid);margin-top:8px">
+      <i class="bi bi-chat-text me-2"></i>{{ order['notes'] }}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('home.restaurants') }}" class="btn-primary-foodie"><i class="bi bi-shop me-2"></i>Order Again</a>
+    {% if order['status'] == 'pending' %}
+    <button onclick="cancelOrder({{ order['id'] }})" class="btn-outline-foodie" style="border-color:var(--danger);color:var(--danger)" id="cancel-btn">
+      <i class="bi bi-x-circle me-1"></i>Cancel Order
+    </button>
+    {% endif %}
+  </div>
+</div>
+<script>
+async function cancelOrder(orderId) {
+  if (!confirm('Are you sure you want to cancel this order?')) return;
+  const btn = document.getElementById('cancel-btn');
+  btn.disabled = true;
+  const res = await fetch(`/orders/${orderId}/cancel`, { method: 'POST' });
+  const data = await res.json();
+  if (data.success) {
+    showToast('Order cancelled.', 'info');
+    setTimeout(() => location.reload(), 1200);
+  } else {
+    showToast(data.message, 'error');
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

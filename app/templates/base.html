@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% block meta_description %}Foodie - Order food online from the best restaurants near you. Fast delivery, great taste.{% endblock %}">
+  <title>{% block title %}Foodie — Online Food Ordering{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Flash messages rendered as toasts via JS -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash-message" data-message="{{ message }}" data-category="{{ category }}" style="display:none"></div>
+  {% endfor %}
+{% endwith %}
+
+<!-- ─── Navbar ───────────────────────────────────────────────────────────── -->
+<nav class="navbar-foodie navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('home.index') }}">
+      <div class="logo-icon">🍔</div>
+      <span>Food</span><span>ie</span>
+    </a>
+
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
+      <span style="color:white;font-size:1.3rem"><i class="bi bi-list"></i></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-3 gap-1">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('home.index') }}"><i class="bi bi-house me-1"></i>Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('home.restaurants') }}"><i class="bi bi-shop me-1"></i>Restaurants</a>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
+        {% if current_user.is_authenticated %}
+          <!-- Cart -->
+          <li class="nav-item">
+            <a class="nav-link cart-badge-wrap" href="{{ url_for('cart.view_cart') }}" id="cart-nav-link">
+              <i class="bi bi-bag" style="font-size:1.1rem"></i>
+              <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+            </a>
+          </li>
+          <!-- Orders -->
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('order.history') }}"><i class="bi bi-receipt me-1"></i>Orders</a>
+          </li>
+          <!-- User Dropdown -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+              <span style="width:30px;height:30px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;color:white">
+                {{ current_user.name[0].upper() }}
+              </span>
+              <span style="font-size:0.88rem">{{ current_user.name.split()[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" style="border-radius:var(--radius-sm);border:1.5px solid hsl(220,10%,90%);box-shadow:var(--shadow-md)">
+              <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('order.history') }}"><i class="bi bi-clock-history me-2"></i>Order History</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('auth.login') }}">Login</a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-foodie ms-2" style="padding:8px 20px;font-size:0.85rem">Sign Up</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ─── Main Content ──────────────────────────────────────────────────────── -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ─── Footer ───────────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="footer-brand">Food<span>ie</span></div>
+        <p style="font-size:0.85rem;margin-top:0.5rem">Delivering happiness, one meal at a time. Fresh food from the best restaurants in your city.</p>
+      </div>
+      <div class="col-md-2">
+        <h6 style="color:white;font-weight:700;margin-bottom:1rem">Quick Links</h6>
+        <a href="{{ url_for('home.index') }}" class="footer-link">Home</a>
+        <a href="{{ url_for('home.restaurants') }}" class="footer-link">Restaurants</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('order.history') }}" class="footer-link">My Orders</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="footer-link">Login</a>
+        {% endif %}
+      </div>
+      <div class="col-md-3">
+        <h6 style="color:white;font-weight:700;margin-bottom:1rem">Cuisines</h6>
+        <a href="{{ url_for('home.restaurants') }}?cuisine=Indian" class="footer-link">Indian</a>
+        <a href="{{ url_for('home.restaurants') }}?cuisine=Chinese" class="footer-link">Chinese</a>
+        <a href="{{ url_for('home.restaurants') }}?cuisine=Italian" class="footer-link">Italian</a>
+        <a href="{{ url_for('home.restaurants') }}?cuisine=American" class="footer-link">American</a>
+      </div>
+      <div class="col-md-3">
+        <h6 style="color:white;font-weight:700;margin-bottom:1rem">Contact</h6>
+        <p class="footer-link"><i class="bi bi-telephone me-2"></i>+91-40-12345678</p>
+        <p class="footer-link"><i class="bi bi-envelope me-2"></i>support@foodie.com</p>
+        <p class="footer-link"><i class="bi bi-geo-alt me-2"></i>Hyderabad, Telangana</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 Foodie. Made with ❤️ in Hyderabad. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast container -->
+<div class="toast-container-foodie"></div>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- App JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

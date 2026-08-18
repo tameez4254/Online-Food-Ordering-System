@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — Foodie{% endblock %}
+{% block content %}
+<div class="auth-page" style="align-items:flex-start;padding-top:3rem;padding-bottom:3rem">
+  <div class="auth-card" style="max-width:520px">
+    <div class="auth-logo">Food<span>ie</span></div>
+    <p class="auth-subtitle">Create your account and start ordering</p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label" for="name">Full Name *</label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="Your full name" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="email">Email Address *</label>
+          <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="password">Password *</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="confirm_password">Confirm Password *</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 99999 99999">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="address">Default Delivery Address</label>
+          <textarea id="address" name="address" class="form-control" rows="2" placeholder="Your home or office address"></textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn-primary-foodie w-100 justify-content-center">
+            <i class="bi bi-person-plus me-2"></i>Create Account
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="divider"></div>
+    <p style="text-align:center;font-size:0.88rem;color:var(--mid)">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="color:var(--primary);font-weight:600">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

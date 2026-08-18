@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Foodie — Order Food Online{% endblock %}
+{% block content %}
+
+{% if not show_list %}
+<!-- ─── HERO SECTION ─── -->
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="hero-title">
+          Craving something<br><span class="accent">delicious?</span>
+        </h1>
+        <p class="hero-subtitle">Order from the best restaurants near you. Fast delivery, great taste, and unbeatable variety.</p>
+
+        <!-- Search Bar -->
+        <form id="hero-search-form" class="search-bar">
+          <i class="bi bi-search" style="color:var(--mid);font-size:1rem"></i>
+          <input type="text" id="hero-search-input" placeholder="Search restaurants or cuisines..." autocomplete="off">
+          <button type="button" id="hero-locate-btn" class="btn-location">
+            <i class="bi bi-geo-alt-fill"></i> Near Me
+          </button>
+          <button type="submit" class="btn-search-main">Search</button>
+        </form>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+          <div class="stat-item">
+            <div class="stat-value">5+</div>
+            <div class="stat-label">Restaurants</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">28+</div>
+            <div class="stat-label">Menu Items</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">30min</div>
+            <div class="stat-label">Avg. Delivery</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">4.5★</div>
+            <div class="stat-label">Avg. Rating</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <img src="/static/images/hero_food.jpg" alt="Delicious food" style="width:420px;height:380px;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow-lg);transform:rotate(2deg)" onerror="this.style.display='none'">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CUISINE FILTERS ─── -->
+<section class="section-pad" style="padding-bottom:1rem">
+  <div class="container">
+    <div class="section-head">
+      <h2>Browse by Cuisine</h2>
+      <p>Find your favorite food type</p>
+    </div>
+    <div class="cuisine-chips">
+      {% for c in cuisines %}
+        <a href="{{ url_for('home.restaurants') }}?cuisine={{ c }}" class="chip {% if c == 'All' %}active{% endif %}">{{ c }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ─── FEATURED RESTAURANTS ─── -->
+{% if featured %}
+<section class="section-pad" style="padding-top:1rem">
+  <div class="container">
+    <div class="section-head d-flex justify-content-between align-items-end">
+      <div>
+        <h2>Top Rated Restaurants</h2>
+        <p>Highly rated by our community</p>
+      </div>
+      <a href="{{ url_for('home.restaurants') }}" class="btn-outline-foodie" style="font-size:0.85rem;padding:7px 18px">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for r in featured %}
+      <div class="col-md-4">
+        <a href="{{ url_for('restaurant.detail', restaurant_id=r['id']) }}" style="text-decoration:none">
+          <div class="restaurant-card">
+            <div class="restaurant-card-img-wrap">
+              <img src="{{ r['image_url'] }}" alt="{{ r['name'] }}" class="restaurant-card-img" onerror="this.src='/static/images/rest_default.jpg'">
+              {% if r['is_open'] %}<span class="restaurant-open-badge">Open</span>{% endif %}
+            </div>
+            <div class="restaurant-card-body">
+              <span class="cuisine-tag">{{ r['cuisine_type'] }}</span>
+              <div class="restaurant-card-title">{{ r['name'] }}</div>
+              <p style="font-size:0.82rem;color:var(--mid);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ r['description'] }}</p>
+              <div class="restaurant-meta">
+                <span class="rating"><i class="bi bi-star-fill"></i> <span>{{ r['rating'] }}</span></span>
+                <span><i class="bi bi-clock me-1"></i>{{ r['delivery_time'] }} min</span>
+                <span><i class="bi bi-geo-alt me-1"></i>{{ r['city'] }}</span>
+              </div>
+            </div>
+            <div class="restaurant-card-footer">
+              <span>Min: ₹{{ r['min_order']|int }}</span>
+              <span>Delivery: ₹{{ r['delivery_fee']|int }}</span>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="section-pad" style="background:white">
+  <div class="container">
+    <div class="section-head text-center">
+      <h2>How It Works</h2>
+      <p>Order in 3 simple steps</p>
+    </div>
+    <div class="row g-4 mt-2">
+      {% for step in [('bi-geo-alt', 'Find Restaurants', 'Browse restaurants near you using location or search by cuisine, name, or city.'), ('bi-bag-plus', 'Add to Cart', 'Pick your favorite items and add them to your cart with one click.'), ('bi-truck', 'Fast Delivery', 'Place your order and get fresh food delivered to your door in 30-45 minutes.')] %}
+      <div class="col-md-4 text-center">
+        <div style="width:70px;height:70px;background:var(--primary-light);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.8rem;color:var(--primary)">
+          <i class="bi {{ step[0] }}"></i>
+        </div>
+        <h5 style="font-weight:700;margin-bottom:0.5rem">{{ step[1] }}</h5>
+        <p style="color:var(--mid);font-size:0.88rem">{{ step[2] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% else %}
+<!-- ─── RESTAURANT LIST (search/filter results) ─── -->
+<div style="background:var(--dark);padding:2rem 0 1.5rem">
+  <div class="container">
+    <form id="search-form" class="search-bar" style="max-width:100%">
+      <i class="bi bi-search" style="color:var(--mid)"></i>
+      <input type="text" id="search-input" value="{{ search }}" placeholder="Search restaurants or cuisines..." autocomplete="off">
+      <button type="button" id="btn-detect-location" class="btn-location">
+        <i class="bi bi-geo-alt-fill"></i> Near Me
+      </button>
+      <button type="submit" class="btn-search-main">Search</button>
+    </form>
+  </div>
+</div>
+
+<section class="section-pad" style="padding-top:2rem">
+  <div class="container">
+    <!-- Cuisine chips -->
+    <div class="cuisine-chips">
+      {% for c in cuisines %}
+        <a href="{{ url_for('home.restaurants') }}?cuisine={{ c }}{% if search %}&q={{ search }}{% endif %}" class="chip {% if c == active_cuisine %}active{% endif %}">{{ c }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- Sort + results count -->
+    <div class="sort-bar">
+      <label>Sort by:</label>
+      <select class="sort-select" id="sort-select">
+        <option value="rating" {% if sort=='rating' %}selected{% endif %}>Top Rated</option>
+        <option value="delivery_time" {% if sort=='delivery_time' %}selected{% endif %}>Fastest Delivery</option>
+        <option value="distance" {% if sort=='distance' %}selected{% endif %}>Nearest</option>
+        <option value="min_order" {% if sort=='min_order' %}selected{% endif %}>Lowest Min. Order</option>
+      </select>
+      <span style="font-size:0.85rem;color:var(--mid);margin-left:auto">{{ restaurants|length }} restaurant{{ 's' if restaurants|length != 1 else '' }} found</span>
+    </div>
+
+    {% if restaurants %}
+    <div class="row g-4">
+      {% for r in restaurants %}
+      <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('restaurant.detail', restaurant_id=r['id']) }}" style="text-decoration:none">
+          <div class="restaurant-card">
+            <div class="restaurant-card-img-wrap">
+              <img src="{{ r['image_url'] }}" alt="{{ r['name'] }}" class="restaurant-card-img" onerror="this.src='/static/images/rest_default.jpg'">
+              {% if r['is_open'] %}<span class="restaurant-open-badge">Open</span>{% endif %}
+            </div>
+            <div class="restaurant-card-body">
+              <span class="cuisine-tag">{{ r['cuisine_type'] }}</span>
+              <div class="restaurant-card-title">{{ r['name'] }}</div>
+              <p style="font-size:0.82rem;color:var(--mid);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ r['description'] }}</p>
+              <div class="restaurant-meta">
+                <span class="rating"><i class="bi bi-star-fill"></i> <span>{{ r['rating'] }}</span></span>
+                <span><i class="bi bi-clock me-1"></i>{{ r['delivery_time'] }} min</span>
+                {% if r.get('distance') is not none %}
+                <span><i class="bi bi-geo-alt me-1"></i>{{ r['distance'] }} km</span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="restaurant-card-footer">
+              <span>Min: ₹{{ r['min_order']|int }}</span>
+              <span>Delivery: ₹{{ r['delivery_fee']|int }}</span>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">🔍</div>
+      <h3>No restaurants found</h3>
+      <p>Try adjusting your search or filters to find more options.</p>
+      <a href="{{ url_for('home.restaurants') }}" class="btn-primary-foodie mt-3" style="display:inline-flex">Clear Filters</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

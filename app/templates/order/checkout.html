@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Foodie{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px;padding:2rem 1rem">
+  <h1 style="font-family:var(--font-head);font-weight:800;margin-bottom:1.5rem">Checkout</h1>
+  <div class="row g-4">
+    <!-- Left: Address & Payment -->
+    <div class="col-lg-7">
+      <form method="POST" action="{{ url_for('order.checkout') }}" id="checkout-form">
+        <div class="checkout-card mb-4">
+          <h5 style="font-weight:700;margin-bottom:1.2rem"><i class="bi bi-geo-alt-fill text-primary-foodie me-2"></i>Delivery Address</h5>
+          <div class="mb-3">
+            <label class="form-label">Full Delivery Address *</label>
+            <textarea name="delivery_address" class="form-control" rows="3" required placeholder="House/Flat No, Street, Area, City, PIN">{{ current_user.address or '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="checkout-card mb-4">
+          <h5 style="font-weight:700;margin-bottom:1.2rem"><i class="bi bi-credit-card text-primary-foodie me-2"></i>Payment Method</h5>
+          <div class="row g-3">
+            <div class="col-6">
+              <label style="border:2px solid var(--primary);border-radius:var(--radius-sm);padding:1rem;cursor:pointer;display:block;text-align:center;transition:all 0.2s" id="lbl-cod">
+                <input type="radio" name="payment_method" value="cod" checked style="display:none" onchange="selectPayment('cod')">
+                <div style="font-size:1.5rem">💵</div>
+                <div style="font-weight:700;font-size:0.9rem;margin-top:4px">Cash on Delivery</div>
+                <div style="font-size:0.75rem;color:var(--mid)">Pay when delivered</div>
+              </label>
+            </div>
+            <div class="col-6">
+              <label style="border:2px solid hsl(220,10%,88%);border-radius:var(--radius-sm);padding:1rem;cursor:pointer;display:block;text-align:center;transition:all 0.2s" id="lbl-card">
+                <input type="radio" name="payment_method" value="card" style="display:none" onchange="selectPayment('card')">
+                <div style="font-size:1.5rem">💳</div>
+                <div style="font-weight:700;font-size:0.9rem;margin-top:4px">Card / UPI</div>
+                <div style="font-size:0.75rem;color:var(--mid)">Online payment</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-card mb-4">
+          <h5 style="font-weight:700;margin-bottom:1rem"><i class="bi bi-chat-text text-primary-foodie me-2"></i>Special Instructions</h5>
+          <textarea name="notes" class="form-control" rows="2" placeholder="Any special requests? (optional)"></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary-foodie w-100 justify-content-center" style="padding:14px" id="place-order-btn">
+          <i class="bi bi-check-circle me-2"></i>Place Order
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Order Summary -->
+    <div class="col-lg-5">
+      <div class="cart-summary" style="position:sticky;top:80px">
+        <h4>Order Summary</h4>
+        {% for item in items %}
+        <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.88rem;border-bottom:1px solid var(--light)">
+          <span>{{ item['name'] }} × {{ item['quantity'] }}</span>
+          <span>₹{{ (item['price'] * item['quantity'])|int }}</span>
+        </div>
+        {% endfor %}
+        <div class="summary-row" style="margin-top:8px">
+          <span>Subtotal</span><span>₹{{ subtotal|int }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Delivery Fee</span><span>₹{{ delivery_fee|int }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span><span>₹{{ total|int }}</span>
+        </div>
+        <p style="font-size:0.78rem;color:var(--mid);margin-top:1rem"><i class="bi bi-shield-check me-1"></i>Secure & encrypted checkout</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function selectPayment(method) {
+  const cod = document.getElementById('lbl-cod');
+  const card = document.getElementById('lbl-card');
+  if (method === 'cod') {
+    cod.style.borderColor = 'var(--primary)';
+    card.style.borderColor = 'hsl(220,10%,88%)';
+  } else {
+    card.style.borderColor = 'var(--primary)';
+    cod.style.borderColor = 'hsl(220,10%,88%)';
+  }
+}
+document.getElementById('checkout-form').addEventListener('submit', function() {
+  const btn = document.getElementById('place-order-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-foodie"></span> Placing Order...';
+});
+</script>
+{% endblock %}

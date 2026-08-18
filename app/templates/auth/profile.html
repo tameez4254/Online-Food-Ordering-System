@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — Foodie{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px;padding:2.5rem 1rem">
+  <h2 style="font-family:var(--font-head);font-weight:800;margin-bottom:1.5rem">My Profile</h2>
+  <div class="checkout-card">
+    <form method="POST" action="{{ url_for('auth.profile') }}">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" value="{{ user.name }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email (read-only)</label>
+          <input type="email" class="form-control" value="{{ user.email }}" disabled>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Phone</label>
+          <input type="tel" name="phone" class="form-control" value="{{ user.phone or '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Default Delivery Address</label>
+          <textarea name="address" class="form-control" rows="3">{{ user.address or '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn-primary-foodie">Save Changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
